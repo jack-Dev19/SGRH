@@ -1,0 +1,45 @@
+name: Tests Laravel
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extension: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Vérifier la version PHP
+        run: php -v
+
+      - name: Installer les dépendances Composer
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Préparer le fichier environnement
+        run: cp .env.example .env
+      
+      - name: Générer la clé Laravel
+        run: php artisan key:generate
+
+      - name: Exécuter les tests
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: php artisan test
